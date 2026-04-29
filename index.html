@@ -38,6 +38,32 @@
         padding: 2rem;
       }
 
+      .scoreboard {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-width: 8.5rem;
+        padding: 0.72rem 1rem;
+        border: 3px solid rgba(107, 24, 69, 0.25);
+        border-radius: 999px;
+        background: rgba(255, 247, 251, 0.8);
+        box-shadow: 0 0.75rem 2rem rgba(107, 24, 69, 0.16);
+        backdrop-filter: blur(10px);
+        font-size: 1rem;
+        font-weight: 900;
+      }
+
+      .score-heart {
+        color: var(--hot-pink);
+        font-size: 1.35rem;
+        line-height: 1;
+        text-shadow: 0 0.08em 0 var(--ink);
+      }
+
       .stage {
         width: min(920px, 100%);
         text-align: center;
@@ -181,10 +207,52 @@
         animation: float-away 900ms ease-out forwards;
       }
 
+      .heart-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .heart {
+        position: absolute;
+        top: -3rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--hot-pink);
+        cursor: pointer;
+        font-size: var(--heart-size, 2.25rem);
+        line-height: 1;
+        pointer-events: auto;
+        text-shadow:
+          0 0.08em 0 var(--ink),
+          0 0.2em 0.35em rgba(107, 24, 69, 0.22);
+        transform: translateY(-3rem) rotate(var(--heart-tilt, 0deg));
+        animation: fall var(--fall-speed, 5s) linear forwards;
+      }
+
+      .heart:hover {
+        filter: brightness(1.08);
+      }
+
+      .heart:focus-visible {
+        outline: 4px solid rgba(255, 247, 251, 0.9);
+        outline-offset: 0.2rem;
+      }
+
+      .heart.caught {
+        pointer-events: none;
+        animation: caught 520ms ease-in forwards;
+      }
+
       .cat {
         position: absolute;
         right: clamp(1rem, 8vw, 7rem);
         bottom: clamp(1.5rem, 8vh, 4rem);
+        z-index: 3;
         width: 11rem;
         height: 12rem;
         transform-origin: center bottom;
@@ -437,6 +505,25 @@
         }
       }
 
+      @keyframes fall {
+        to {
+          transform: translateY(calc(100vh + 5rem)) rotate(calc(var(--heart-tilt, 0deg) + 150deg));
+        }
+      }
+
+      @keyframes caught {
+        to {
+          opacity: 0;
+          transform:
+            translate(
+              calc(var(--cat-x, 0px) - var(--heart-x, 0px)),
+              calc(var(--cat-y, 0px) - var(--heart-y, 0px))
+            )
+            scale(0.28)
+            rotate(32deg);
+        }
+      }
+
       @keyframes cat-dance {
         0%, 100% {
           transform: translateY(0) rotate(-4deg);
@@ -520,6 +607,13 @@
           height: 4rem;
         }
 
+        .scoreboard {
+          top: 0.75rem;
+          right: 0.75rem;
+          min-width: 7.5rem;
+          padding: 0.6rem 0.8rem;
+        }
+
         .cat {
           right: 0.5rem;
           bottom: 0.3rem;
@@ -532,6 +626,11 @@
   </head>
   <body>
     <main>
+      <div class="heart-layer" id="heart-layer"></div>
+      <div class="scoreboard" aria-live="polite">
+        <span class="score-heart" aria-hidden="true">&hearts;</span>
+        <span>Score: <span id="score">0</span></span>
+      </div>
       <div class="sticker one" aria-hidden="true"></div>
       <section class="stage" aria-label="Interactive hello world">
         <h1 id="greeting" aria-live="polite"></h1>
@@ -573,6 +672,9 @@
       const form = document.querySelector("#hello-form");
       const input = document.querySelector("#name-input");
       const cat = document.querySelector("#cat");
+      const heartLayer = document.querySelector("#heart-layer");
+      const scoreDisplay = document.querySelector("#score");
+      let score = 0;
 
       function bubbleText(text) {
         greeting.replaceChildren(
@@ -595,20 +697,81 @@
         window.setTimeout(() => pop.remove(), 900);
       }
 
+      function makeCatParty(duration = 800) {
+        cat.classList.add("party");
+        window.setTimeout(() => cat.classList.remove("party"), duration);
+      }
+
+      function catchHeart(heart) {
+        if (heart.classList.contains("caught")) {
+          return;
+        }
+
+        const heartBox = heart.getBoundingClientRect();
+        const catBox = cat.getBoundingClientRect();
+        const heartX = heartBox.left + heartBox.width / 2;
+        const heartY = heartBox.top + heartBox.height / 2;
+        const catX = catBox.left + catBox.width / 2;
+        const catY = catBox.top + catBox.height / 2;
+
+        score += 1;
+        scoreDisplay.textContent = score;
+        heart.style.setProperty("--heart-x", `${heartX}px`);
+        heart.style.setProperty("--heart-y", `${heartY}px`);
+        heart.style.setProperty("--cat-x", `${catX}px`);
+        heart.style.setProperty("--cat-y", `${catY}px`);
+        heart.style.left = `${heartBox.left}px`;
+        heart.style.top = `${heartBox.top}px`;
+        heart.classList.add("caught");
+        heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        popAt(heartX, heartY);
+        makeCatParty(500);
+      }
+
+      function createHeart() {
+        const heart = document.createElement("button");
+        const size = 1.8 + Math.random() * 1.5;
+        const left = Math.random() * 92 + 2;
+        const speed = 4.2 + Math.random() * 2.2;
+        const tilt = Math.random() * 70 - 35;
+
+        heart.className = "heart";
+        heart.type = "button";
+        heart.textContent = "♥";
+        heart.setAttribute("aria-label", "Catch heart");
+        heart.style.left = `${left}vw`;
+        heart.style.setProperty("--heart-size", `${size}rem`);
+        heart.style.setProperty("--fall-speed", `${speed}s`);
+        heart.style.setProperty("--heart-tilt", `${tilt}deg`);
+        heart.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          catchHeart(heart);
+        });
+        heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        heartLayer.append(heart);
+      }
+
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const name = input.value.trim();
         bubbleText(name ? `Hello, ${name}!` : "Hello, world!");
         popAt(window.innerWidth / 2, window.innerHeight / 2);
-        cat.classList.add("party");
-        window.setTimeout(() => cat.classList.remove("party"), 800);
+        makeCatParty();
       });
 
       window.addEventListener("pointerdown", (event) => {
+        if (event.target.closest(".controls")) {
+          return;
+        }
+
         popAt(event.clientX, event.clientY);
       });
 
       bubbleText("Hello, world!");
+      window.setInterval(createHeart, 900);
+      createHeart();
+      window.setTimeout(createHeart, 400);
     </script>
   </body>
 </html>
