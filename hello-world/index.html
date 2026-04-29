@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello World</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+        --pink: #ff8fc7;
+        --hot-pink: #ff3f9e;
+        --ink: #6b1845;
+        --cream: #fff7fb;
+        --mint: #8ff7d2;
+        --yellow: #ffe87a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.55), transparent 18rem),
+          linear-gradient(135deg, #ffd2e8 0%, var(--pink) 52%, #ffb3da 100%);
+        color: var(--ink);
+      }
+
+      main {
+        position: relative;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 2rem;
+      }
+
+      .stage {
+        width: min(920px, 100%);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 1rem;
+        color: var(--cream);
+        font-size: clamp(4rem, 14vw, 10rem);
+        line-height: 0.9;
+        letter-spacing: 0;
+        text-shadow:
+          0 0.08em 0 var(--hot-pink),
+          0 0.14em 0 #d72d84,
+          0.04em 0.04em 0 var(--ink),
+          -0.04em 0.04em 0 var(--ink),
+          0.04em -0.04em 0 var(--ink),
+          -0.04em -0.04em 0 var(--ink),
+          0 0.22em 0.3em rgba(107, 24, 69, 0.28);
+      }
+
+      .bubble {
+        display: inline-block;
+        transform-origin: center bottom;
+        animation: bounce 2.6s ease-in-out infinite;
+      }
+
+      .bubble:nth-child(2n) {
+        animation-delay: 0.12s;
+      }
+
+      .bubble:nth-child(3n) {
+        animation-delay: 0.24s;
+      }
+
+      .controls {
+        display: inline-flex;
+        width: min(560px, 100%);
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border: 3px solid rgba(107, 24, 69, 0.25);
+        border-radius: 999px;
+        background: rgba(255, 247, 251, 0.72);
+        box-shadow: 0 1.2rem 3rem rgba(107, 24, 69, 0.18);
+        backdrop-filter: blur(10px);
+      }
+
+      input {
+        min-width: 0;
+        flex: 1;
+        border: 0;
+        border-radius: 999px;
+        padding: 1rem 1.25rem;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1rem;
+        outline: none;
+      }
+
+      input:focus {
+        box-shadow: 0 0 0 4px rgba(255, 63, 158, 0.22);
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 1rem 1.35rem;
+        background: var(--ink);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+        transition: transform 160ms ease, background 160ms ease;
+      }
+
+      button:hover {
+        background: var(--hot-pink);
+        transform: translateY(-2px) scale(1.03);
+      }
+
+      button:active {
+        transform: translateY(1px) scale(0.98);
+      }
+
+      .sticker {
+        position: absolute;
+        width: 5rem;
+        height: 5rem;
+        border: 0.25rem solid var(--ink);
+        border-radius: 50%;
+        background: var(--yellow);
+        box-shadow: 0 0.55rem 0 rgba(107, 24, 69, 0.18);
+        opacity: 0.94;
+      }
+
+      .sticker::before,
+      .sticker::after {
+        position: absolute;
+        content: "";
+        border-radius: 50%;
+        background: var(--ink);
+      }
+
+      .sticker::before {
+        top: 1.35rem;
+        left: 1.2rem;
+        width: 0.55rem;
+        height: 0.8rem;
+        box-shadow: 1.55rem 0 0 var(--ink);
+      }
+
+      .sticker::after {
+        left: 1.55rem;
+        bottom: 1.15rem;
+        width: 1.35rem;
+        height: 0.65rem;
+        border-radius: 0 0 999px 999px;
+      }
+
+      .sticker.one {
+        top: 8%;
+        left: 8%;
+        transform: rotate(-12deg);
+      }
+
+      .sticker.two {
+        right: 9%;
+        bottom: 10%;
+        background: var(--mint);
+        transform: rotate(14deg) scale(1.2);
+      }
+
+      .pop {
+        position: fixed;
+        pointer-events: none;
+        color: #fff;
+        font-size: 2rem;
+        font-weight: 900;
+        text-shadow: 0 0.12em 0 var(--hot-pink), 0 0.2em 0.35em rgba(107, 24, 69, 0.3);
+        animation: float-away 900ms ease-out forwards;
+      }
+
+      .cat {
+        position: absolute;
+        right: clamp(1rem, 8vw, 7rem);
+        bottom: clamp(1.5rem, 8vh, 4rem);
+        width: 11rem;
+        height: 12rem;
+        transform-origin: center bottom;
+        animation: cat-dance 1050ms ease-in-out infinite;
+        filter: drop-shadow(0 1rem 0.8rem rgba(107, 24, 69, 0.2));
+      }
+
+      .cat::before {
+        position: absolute;
+        right: -0.05rem;
+        bottom: 2.35rem;
+        width: 4.4rem;
+        height: 4.4rem;
+        border: 0.3rem solid var(--ink);
+        border-left-color: transparent;
+        border-bottom-color: transparent;
+        border-radius: 50%;
+        content: "";
+        transform: rotate(12deg);
+        animation: tail-wag 650ms ease-in-out infinite;
+      }
+
+      .cat-body {
+        position: absolute;
+        left: 2.55rem;
+        bottom: 0.8rem;
+        width: 5.9rem;
+        height: 5.7rem;
+        border: 0.25rem solid var(--ink);
+        border-radius: 48% 48% 44% 44%;
+        background: #fff7fb;
+      }
+
+      .cat-head {
+        position: absolute;
+        left: 1.35rem;
+        top: 0.65rem;
+        width: 8.3rem;
+        height: 6.8rem;
+        border: 0.25rem solid var(--ink);
+        border-radius: 48% 48% 46% 46%;
+        background: #fff;
+        animation: head-bop 1050ms ease-in-out infinite;
+      }
+
+      .cat-ear {
+        position: absolute;
+        top: -0.72rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-top: 0.25rem solid var(--ink);
+        border-left: 0.25rem solid var(--ink);
+        background: #fff;
+        transform: rotate(45deg);
+        z-index: -1;
+      }
+
+      .cat-ear.left {
+        left: 0.85rem;
+      }
+
+      .cat-ear.right {
+        right: 0.85rem;
+      }
+
+      .cat-eye {
+        position: absolute;
+        top: 3.05rem;
+        width: 0.66rem;
+        height: 0.9rem;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+
+      .cat-eye.left {
+        left: 2.3rem;
+      }
+
+      .cat-eye.right {
+        right: 2.3rem;
+      }
+
+      .cat-face {
+        position: absolute;
+        left: 50%;
+        top: 3.6rem;
+        width: 0.6rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background: #ffc23d;
+        transform: translateX(-50%);
+      }
+
+      .cat-blush {
+        position: absolute;
+        top: 4.15rem;
+        width: 0.82rem;
+        height: 0.48rem;
+        border-radius: 50%;
+        background: rgba(255, 143, 199, 0.48);
+      }
+
+      .cat-blush.left {
+        left: 1.25rem;
+      }
+
+      .cat-blush.right {
+        right: 1.25rem;
+      }
+
+      .cat-paw {
+        position: absolute;
+        bottom: 0.2rem;
+        width: 1.75rem;
+        height: 1.25rem;
+        border: 0.22rem solid var(--ink);
+        border-radius: 999px;
+        background: #fff;
+      }
+
+      .cat-paw.left {
+        left: 2.8rem;
+        animation: paw-left 450ms ease-in-out infinite;
+      }
+
+      .cat-paw.right {
+        right: 2.8rem;
+        animation: paw-right 450ms ease-in-out infinite;
+      }
+
+      .cat-arm {
+        position: absolute;
+        top: 6.15rem;
+        width: 1.45rem;
+        height: 2.8rem;
+        border: 0.22rem solid var(--ink);
+        border-radius: 999px;
+        background: #fff;
+        transform-origin: center 0.5rem;
+      }
+
+      .cat-arm.left {
+        left: 1.55rem;
+        animation: arm-left 500ms ease-in-out infinite;
+      }
+
+      .cat-arm.right {
+        right: 1.55rem;
+        animation: arm-right 500ms ease-in-out infinite;
+      }
+
+      .cat-bow {
+        position: absolute;
+        right: 0.15rem;
+        top: 0.15rem;
+        width: 2.9rem;
+        height: 2.2rem;
+        transform: rotate(12deg);
+        z-index: 3;
+      }
+
+      .cat-bow::before,
+      .cat-bow::after,
+      .cat-bow-knot {
+        position: absolute;
+        top: 50%;
+        border: 0.2rem solid var(--ink);
+        background: var(--hot-pink);
+        content: "";
+        transform: translateY(-50%);
+      }
+
+      .cat-bow::before {
+        left: 0;
+        width: 1.35rem;
+        height: 1.55rem;
+        border-radius: 70% 32% 70% 38%;
+      }
+
+      .cat-bow::after {
+        right: 0;
+        width: 1.35rem;
+        height: 1.55rem;
+        border-radius: 32% 70% 38% 70%;
+      }
+
+      .cat-bow-knot {
+        left: 50%;
+        width: 0.86rem;
+        height: 0.86rem;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+      }
+
+      .whisker {
+        position: absolute;
+        top: 3.75rem;
+        width: 1.4rem;
+        height: 0.15rem;
+        border-radius: 999px;
+        background: var(--ink);
+      }
+
+      .whisker.left {
+        left: 0.55rem;
+      }
+
+      .whisker.right {
+        right: 0.55rem;
+      }
+
+      .whisker.top {
+        transform: translateY(-0.45rem) rotate(10deg);
+      }
+
+      .whisker.middle {
+        transform: translateY(0.05rem);
+      }
+
+      .whisker.bottom {
+        transform: translateY(0.55rem) rotate(-10deg);
+      }
+
+      .whisker.right.top {
+        transform: translateY(-0.45rem) rotate(-10deg);
+      }
+
+      .whisker.right.bottom {
+        transform: translateY(0.55rem) rotate(10deg);
+      }
+
+      .cat.party {
+        animation-duration: 300ms;
+      }
+
+      @keyframes bounce {
+        0%, 100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-0.08em) scale(1.04);
+        }
+      }
+
+      @keyframes float-away {
+        to {
+          opacity: 0;
+          transform: translateY(-4rem) scale(1.7) rotate(12deg);
+        }
+      }
+
+      @keyframes cat-dance {
+        0%, 100% {
+          transform: translateY(0) rotate(-4deg);
+        }
+        50% {
+          transform: translateY(-0.7rem) rotate(5deg);
+        }
+      }
+
+      @keyframes head-bop {
+        0%, 100% {
+          transform: rotate(4deg);
+        }
+        50% {
+          transform: rotate(-5deg);
+        }
+      }
+
+      @keyframes tail-wag {
+        0%, 100% {
+          transform: rotate(5deg);
+        }
+        50% {
+          transform: rotate(26deg);
+        }
+      }
+
+      @keyframes paw-left {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-0.55rem);
+        }
+      }
+
+      @keyframes paw-right {
+        0%, 100% {
+          transform: translateY(-0.55rem);
+        }
+        50% {
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes arm-left {
+        0%, 100% {
+          transform: rotate(18deg);
+        }
+        50% {
+          transform: rotate(-28deg);
+        }
+      }
+
+      @keyframes arm-right {
+        0%, 100% {
+          transform: rotate(-18deg);
+        }
+        50% {
+          transform: rotate(28deg);
+        }
+      }
+
+      @media (max-width: 620px) {
+        main {
+          padding: 1rem;
+        }
+
+        .controls {
+          display: grid;
+          border-radius: 1.5rem;
+        }
+
+        button,
+        input {
+          width: 100%;
+        }
+
+        .sticker {
+          width: 4rem;
+          height: 4rem;
+        }
+
+        .cat {
+          right: 0.5rem;
+          bottom: 0.3rem;
+          width: 7rem;
+          height: 8.4rem;
+          transform: scale(0.76);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="sticker one" aria-hidden="true"></div>
+      <section class="stage" aria-label="Interactive hello world">
+        <h1 id="greeting" aria-live="polite"></h1>
+        <form class="controls" id="hello-form">
+          <input id="name-input" type="text" autocomplete="name" placeholder="Your name" maxlength="24">
+          <button type="submit">Pop</button>
+        </form>
+      </section>
+      <div class="cat" id="cat" aria-label="Dancing cat" role="img">
+        <div class="cat-body"></div>
+        <div class="cat-head">
+          <div class="cat-ear left"></div>
+          <div class="cat-ear right"></div>
+          <div class="cat-bow">
+            <div class="cat-bow-knot"></div>
+          </div>
+          <div class="cat-eye left"></div>
+          <div class="cat-eye right"></div>
+          <div class="cat-face"></div>
+          <div class="cat-blush left"></div>
+          <div class="cat-blush right"></div>
+          <div class="whisker left top"></div>
+          <div class="whisker left middle"></div>
+          <div class="whisker left bottom"></div>
+          <div class="whisker right top"></div>
+          <div class="whisker right middle"></div>
+          <div class="whisker right bottom"></div>
+        </div>
+        <div class="cat-arm left"></div>
+        <div class="cat-arm right"></div>
+        <div class="cat-paw left"></div>
+        <div class="cat-paw right"></div>
+      </div>
+      <div class="sticker two" aria-hidden="true"></div>
+    </main>
+
+    <script>
+      const greeting = document.querySelector("#greeting");
+      const form = document.querySelector("#hello-form");
+      const input = document.querySelector("#name-input");
+      const cat = document.querySelector("#cat");
+
+      function bubbleText(text) {
+        greeting.replaceChildren(
+          ...text.split("").map((letter) => {
+            const span = document.createElement("span");
+            span.className = "bubble";
+            span.textContent = letter === " " ? "\u00a0" : letter;
+            return span;
+          })
+        );
+      }
+
+      function popAt(x, y) {
+        const pop = document.createElement("span");
+        pop.className = "pop";
+        pop.textContent = "hello!";
+        pop.style.left = `${x}px`;
+        pop.style.top = `${y}px`;
+        document.body.append(pop);
+        window.setTimeout(() => pop.remove(), 900);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        bubbleText(name ? `Hello, ${name}!` : "Hello, world!");
+        popAt(window.innerWidth / 2, window.innerHeight / 2);
+        cat.classList.add("party");
+        window.setTimeout(() => cat.classList.remove("party"), 800);
+      });
+
+      window.addEventListener("pointerdown", (event) => {
+        popAt(event.clientX, event.clientY);
+      });
+
+      bubbleText("Hello, world!");
+    </script>
+  </body>
+</html>
