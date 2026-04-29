@@ -248,6 +248,178 @@
         animation: caught 520ms ease-in forwards;
       }
 
+      .mouse {
+        position: absolute;
+        right: clamp(9rem, 20vw, 17rem);
+        bottom: clamp(1.15rem, 6vh, 3rem);
+        z-index: 3;
+        width: 7rem;
+        height: 5.2rem;
+        transform: translateX(14rem);
+        animation: mouse-enter 1400ms 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        filter: drop-shadow(0 0.75rem 0.55rem rgba(107, 24, 69, 0.18));
+      }
+
+      .mouse-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        animation: mouse-bob 1700ms 1900ms ease-in-out infinite;
+      }
+
+      .mouse-body {
+        position: absolute;
+        left: 1.25rem;
+        bottom: 0.55rem;
+        width: 4.7rem;
+        height: 3.15rem;
+        border: 0.2rem solid var(--ink);
+        border-radius: 58% 46% 46% 54%;
+        background: #f2edf4;
+      }
+
+      .mouse-ear {
+        position: absolute;
+        top: 0.7rem;
+        width: 1.6rem;
+        height: 1.6rem;
+        border: 0.2rem solid var(--ink);
+        border-radius: 50%;
+        background: #f2edf4;
+      }
+
+      .mouse-ear::after {
+        position: absolute;
+        inset: 0.32rem;
+        border-radius: 50%;
+        background: #ffb3da;
+        content: "";
+      }
+
+      .mouse-ear.left {
+        left: 1.6rem;
+      }
+
+      .mouse-ear.right {
+        left: 2.85rem;
+      }
+
+      .mouse-face {
+        position: absolute;
+        left: 2.1rem;
+        bottom: 1.45rem;
+        width: 3.55rem;
+        height: 2.25rem;
+      }
+
+      .mouse-eye {
+        position: absolute;
+        top: 0.58rem;
+        right: 1.1rem;
+        width: 0.34rem;
+        height: 0.44rem;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+
+      .mouse-nose {
+        position: absolute;
+        top: 0.92rem;
+        right: 0.12rem;
+        width: 0.48rem;
+        height: 0.42rem;
+        border-radius: 50%;
+        background: var(--hot-pink);
+      }
+
+      .mouse-whisker {
+        position: absolute;
+        right: -0.62rem;
+        width: 1.1rem;
+        height: 0.12rem;
+        border-radius: 999px;
+        background: var(--ink);
+      }
+
+      .mouse-whisker.top {
+        top: 0.72rem;
+        transform: rotate(-12deg);
+      }
+
+      .mouse-whisker.middle {
+        top: 1.12rem;
+      }
+
+      .mouse-whisker.bottom {
+        top: 1.52rem;
+        transform: rotate(12deg);
+      }
+
+      .mouse-tail {
+        position: absolute;
+        left: 0;
+        bottom: 1.35rem;
+        width: 2.3rem;
+        height: 1.55rem;
+        border: 0.2rem solid var(--ink);
+        border-right: 0;
+        border-bottom: 0;
+        border-radius: 999px 0 0 0;
+        transform: rotate(-18deg);
+        animation: mouse-tail-wiggle 900ms 1900ms ease-in-out infinite;
+      }
+
+      .mouse-foot {
+        position: absolute;
+        bottom: 0.25rem;
+        width: 1.35rem;
+        height: 0.55rem;
+        border: 0.18rem solid var(--ink);
+        border-radius: 999px;
+        background: #fff;
+      }
+
+      .mouse-foot.left {
+        left: 2rem;
+      }
+
+      .mouse-foot.right {
+        right: 1.2rem;
+      }
+
+      .cheese {
+        position: absolute;
+        right: 0.2rem;
+        bottom: 0.35rem;
+        width: 1.45rem;
+        height: 1.25rem;
+        border: 0.18rem solid var(--ink);
+        clip-path: polygon(0 100%, 100% 100%, 100% 0);
+        background: var(--yellow);
+      }
+
+      .cheese::before,
+      .cheese::after {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(107, 24, 69, 0.45);
+        content: "";
+      }
+
+      .cheese::before {
+        right: 0.24rem;
+        bottom: 0.24rem;
+        width: 0.22rem;
+        height: 0.22rem;
+      }
+
+      .cheese::after {
+        right: 0.5rem;
+        bottom: 0.62rem;
+        width: 0.18rem;
+        height: 0.18rem;
+      }
+
       .cat {
         position: absolute;
         right: clamp(1rem, 8vw, 7rem);
@@ -524,6 +696,39 @@
         }
       }
 
+      @keyframes mouse-enter {
+        0% {
+          opacity: 0;
+          transform: translateX(14rem) rotate(3deg);
+        }
+        70% {
+          opacity: 1;
+          transform: translateX(-0.35rem) rotate(-2deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translateX(0) rotate(0);
+        }
+      }
+
+      @keyframes mouse-bob {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-0.28rem);
+        }
+      }
+
+      @keyframes mouse-tail-wiggle {
+        0%, 100% {
+          transform: rotate(-18deg);
+        }
+        50% {
+          transform: rotate(-4deg);
+        }
+      }
+
       @keyframes cat-dance {
         0%, 100% {
           transform: translateY(0) rotate(-4deg);
@@ -614,6 +819,13 @@
           padding: 0.6rem 0.8rem;
         }
 
+        .mouse {
+          right: 5.3rem;
+          bottom: 0.1rem;
+          width: 5rem;
+          height: 3.8rem;
+        }
+
         .cat {
           right: 0.5rem;
           bottom: 0.3rem;
@@ -663,6 +875,24 @@
         <div class="cat-arm right"></div>
         <div class="cat-paw left"></div>
         <div class="cat-paw right"></div>
+      </div>
+      <div class="mouse" aria-label="Mouse friend entering beside the cat" role="img">
+        <div class="mouse-inner">
+          <div class="mouse-tail"></div>
+          <div class="mouse-ear left"></div>
+          <div class="mouse-ear right"></div>
+          <div class="mouse-body"></div>
+          <div class="mouse-face">
+            <div class="mouse-eye"></div>
+            <div class="mouse-nose"></div>
+            <div class="mouse-whisker top"></div>
+            <div class="mouse-whisker middle"></div>
+            <div class="mouse-whisker bottom"></div>
+          </div>
+          <div class="mouse-foot left"></div>
+          <div class="mouse-foot right"></div>
+          <div class="cheese"></div>
+        </div>
       </div>
       <div class="sticker two" aria-hidden="true"></div>
     </main>
